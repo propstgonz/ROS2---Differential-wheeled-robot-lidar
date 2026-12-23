@@ -1,58 +1,81 @@
 # Robot diferencial con lidar (ROS 2)
 
-Workspace de ROS 2 **Lyrical** (Ubuntu 26.04) con un paquete, `diffbot`: modelo del robot,
-simulación en Gazebo con lidar y un nodo de ejemplo que esquiva obstáculos.
+Simulación de un robot de dos ruedas motrices con lidar: conducirlo con el teclado, que esquive
+obstáculos solo y que haga un mapa de la sala (SLAM).
 
-## Instalar (una vez, en Ubuntu 26.04 o WSL)
+ROS 2 **Lyrical** · Ubuntu **26.04** (nativo o WSL) · Gazebo · slam_toolbox
 
-Clona dentro de Linux, no en Google Drive: WSL no ve `G:` y Docker monta la carpeta vacía.
+Estado: funciona en simulación. Las medidas del robot son de ejemplo y todavía no hay drivers para
+hardware real.
+
+## Instalar
 
 ```bash
 git clone https://github.com/propstgonz/ROS2---Differential-wheeled-robot-lidar.git ~/ros2_ws
-bash ~/ros2_ws/install.sh        # ROS 2, dependencias y primera compilación
+~/ros2_ws/install.sh
 ```
 
-Abre una terminal nueva al terminar. Para recompilar: `cd ~/ros2_ws && colcon build --symlink-install`
+Instala ROS 2, las dependencias y compila. Pide la contraseña de `sudo` y se puede repetir sin
+problema. Al terminar, **abre una terminal nueva**.
+
+Clona dentro de Linux, no en una carpeta de Google Drive: WSL no ve esa unidad y Docker la monta vacía.
 
 ## Usar
 
-Simulador y teclado en una sola terminal: `~/ros2_ws/sim.sh` (Ctrl+C cierra los dos). Por separado:
+### Conducir
 
 ```bash
-ros2 launch diffbot sim.launch.py                    # Gazebo (headless:=true sin ventana)
-ros2 run diffbot avoid                               # esquivar obstáculos
-ros2 run teleop_twist_keyboard teleop_twist_keyboard # o conducir con el teclado (no a la vez)
-rviz2 --ros-args -p use_sim_time:=true               # Fixed Frame: odom; añadir LaserScan en /scan
-ros2 topic pub --once /cmd_vel geometry_msgs/msg/Twist "{}"  # parar: Gazebo mantiene la última orden
-python3 -m pytest src/diffbot/test
+~/ros2_ws/sim.sh
 ```
 
-Ajustar sin tocar código: `ros2 run diffbot avoid --ros-args -p stop_distance:=0.8 -p speed:=0.1`
+Abre Gazebo y convierte la terminal en el mando. Ctrl+C cierra las dos cosas.
 
-| Topic | Tipo | Quién publica |
-|---|---|---|
-| `/cmd_vel` | `geometry_msgs/Twist` | `avoid` o teleop |
-| `/scan` | `sensor_msgs/LaserScan` | lidar |
-| `/odom`, `/tf` | `nav_msgs/Odometry`, TF `odom → base_link` | ruedas |
+| Tecla | Acción |
+|---|---|
+| `i` / `,` | avanzar / retroceder |
+| `j` / `l` | girar a la izquierda / derecha |
+| `k` | parar |
+| `z` / `q` | bajar / subir la velocidad |
 
-## Hacer un mapa (SLAM)
+El robot mantiene la última orden: si no pulsas `k`, sigue.
 
-Con `sim.launch.py` en marcha, en otras terminales:
+### Esquivar obstáculos
+
+Cada comando en su terminal:
 
 ```bash
-ros2 launch diffbot slam.launch.py                    # slam_toolbox + RViz
-ros2 run diffbot avoid                                # o teleop: recorre la sala
-ros2 run nav2_map_server map_saver_cli -f ~/mapa      # guarda mapa.pgm y mapa.yaml
+ros2 launch diffbot sim.launch.py
+ros2 run diffbot avoid
 ```
 
-Los parámetros están en `config/slam.yaml`. En el robot real: `use_sim_time:=false`.
+### Hacer un mapa
 
-## Dónde tocar
+Con la simulación abierta y el robot moviéndose (teclado o `avoid`, no los dos a la vez):
 
-- `urdf/diffbot.urdf.xacro`: las medidas son inventadas, pon las de tu robot.
-- `diffbot/avoid.py`: nodo de ejemplo. Para añadir otro, créalo al lado, regístralo en
-  `console_scripts` de `setup.py` y vuelve a compilar.
-- `launch/sim.launch.py`: qué se arranca y qué topics cruzan entre Gazebo y ROS.
+```bash
+ros2 launch diffbot slam.launch.py
+```
 
-En el robot real, los drivers del lidar y de los motores sustituyen a Gazebo usando los mismos
-topics. El de motores debe parar si deja de recibir `/cmd_vel`.
+Se abre RViz con el mapa creciendo. Para guardarlo, sin cerrar lo anterior:
+
+```bash
+ros2 run nav2_map_server map_saver_cli -f ~/mapa    # crea mapa.pgm y mapa.yaml
+```
+
+## Qué hay en el repo
+
+```
+install.sh                  instala y compila
+sim.sh                      simulador + teclado
+docs/desarrollo.md          cómo funciona y cómo ampliarlo
+src/diffbot/
+├── diffbot/avoid.py        nodo que esquiva obstáculos
+├── launch/sim.launch.py    Gazebo, robot y puente con ROS
+├── launch/slam.launch.py   slam_toolbox y RViz
+├── urdf/                   modelo del robot
+├── worlds/room.sdf         sala de 6 × 6 m con dos cajas
+├── config/                 parámetros de SLAM y vista de RViz
+└── test/                   test de la lógica de avoid
+```
+
+Para entender el código o añadir cosas, sigue en [docs/desarrollo.md](docs/desarrollo.md).
