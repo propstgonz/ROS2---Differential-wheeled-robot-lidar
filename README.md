@@ -16,6 +16,8 @@ Abre una terminal nueva al terminar. Para recompilar: `cd ~/ros2_ws && colcon bu
 
 ## Usar
 
+Simulador y teclado en una sola terminal: `~/ros2_ws/sim.sh` (Ctrl+C cierra los dos). Por separado:
+
 ```bash
 ros2 launch diffbot sim.launch.py                    # Gazebo (headless:=true sin ventana)
 ros2 run diffbot avoid                               # esquivar obstáculos
