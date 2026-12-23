@@ -39,8 +39,10 @@
         <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
         <material name="black"/>
       </visual>
+      <!-- esfera: apoya en el centro de la rueda; un cilindro apoya en el canto y
+           los giros no cuadran con wheel_separation -->
       <collision>
-        <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+        <geometry><sphere radius="${wheel_radius}"/></geometry>
       </collision>
       <inertial>
         <mass value="${wheel_mass}"/>

@@ -3,31 +3,16 @@
 Workspace de ROS 2 **Lyrical** (Ubuntu 26.04) con un paquete, `diffbot`: modelo del robot,
 simulación en Gazebo con lidar y un nodo de ejemplo que esquiva obstáculos.
 
-## Instalar ROS 2 (una vez, en Ubuntu 26.04 o WSL)
-
-```bash
-sudo apt update && sudo apt install -y curl
-. /etc/os-release
-V=$(curl -s https://api.github.com/repos/ros-infrastructure/ros-apt-source/releases/latest | grep -Po '"tag_name": "\K[^"]+')
-curl -fL -o /tmp/ros2-apt-source.deb "https://github.com/ros-infrastructure/ros-apt-source/releases/download/$V/ros2-apt-source_$V.${VERSION_CODENAME}_all.deb"
-sudo apt install -y /tmp/ros2-apt-source.deb
-sudo apt update && sudo apt install -y ros-lyrical-desktop ros-dev-tools
-sudo rosdep init; rosdep update
-echo "source /opt/ros/lyrical/setup.bash" >> ~/.bashrc
-```
-
-## Compilar
+## Instalar (una vez, en Ubuntu 26.04 o WSL)
 
 Clona dentro de Linux, no en Google Drive: WSL no ve `G:` y Docker monta la carpeta vacía.
 
 ```bash
-git clone git@github.com:propstgonz/ROS2---Differential-wheeled-robot-lidar.git ~/ros2_ws
-cd ~/ros2_ws
-source /opt/ros/lyrical/setup.bash
-rosdep install --from-paths src --ignore-src -y
-colcon build --symlink-install
-source install/setup.bash        # en cada terminal nueva
+git clone https://github.com/propstgonz/ROS2---Differential-wheeled-robot-lidar.git ~/ros2_ws
+bash ~/ros2_ws/install.sh        # ROS 2, dependencias y primera compilación
 ```
+
+Abre una terminal nueva al terminar. Para recompilar: `cd ~/ros2_ws && colcon build --symlink-install`
 
 ## Usar
 
@@ -35,7 +20,8 @@ source install/setup.bash        # en cada terminal nueva
 ros2 launch diffbot sim.launch.py                    # Gazebo (headless:=true sin ventana)
 ros2 run diffbot avoid                               # esquivar obstáculos
 ros2 run teleop_twist_keyboard teleop_twist_keyboard # o conducir con el teclado (no a la vez)
-rviz2                                                # Fixed Frame: odom; añadir LaserScan en /scan
+rviz2 --ros-args -p use_sim_time:=true               # Fixed Frame: odom; añadir LaserScan en /scan
+ros2 topic pub --once /cmd_vel geometry_msgs/msg/Twist "{}"  # parar: Gazebo mantiene la última orden
 python3 -m pytest src/diffbot/test
 ```
 
