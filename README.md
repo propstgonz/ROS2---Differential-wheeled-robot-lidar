@@ -33,6 +33,18 @@ Ajustar sin tocar código: `ros2 run diffbot avoid --ros-args -p stop_distance:=
 | `/scan` | `sensor_msgs/LaserScan` | lidar |
 | `/odom`, `/tf` | `nav_msgs/Odometry`, TF `odom → base_link` | ruedas |
 
+## Hacer un mapa (SLAM)
+
+Con `sim.launch.py` en marcha, en otras terminales:
+
+```bash
+ros2 launch diffbot slam.launch.py                    # slam_toolbox + RViz
+ros2 run diffbot avoid                                # o teleop: recorre la sala
+ros2 run nav2_map_server map_saver_cli -f ~/mapa      # guarda mapa.pgm y mapa.yaml
+```
+
+Los parámetros están en `config/slam.yaml`. En el robot real: `use_sim_time:=false`.
+
 ## Dónde tocar
 
 - `urdf/diffbot.urdf.xacro`: las medidas son inventadas, pon las de tu robot.

@@ -1,0 +1,16 @@
+# Solo lo que cambia respecto a slam_toolbox/config/mapper_params_online_async.yaml
+slam_toolbox:
+  ros__parameters:
+    solver_plugin: solver_plugins::CeresSolver
+    mode: mapping
+    odom_frame: odom
+    map_frame: map
+    base_frame: base_link
+    scan_topic: /scan
+    min_laser_range: 0.12  # los del lidar (ver urdf)
+    max_laser_range: 8.0
+    resolution: 0.05  # metros por celda
+    map_update_interval: 2.0
+    # Cuanto debe moverse el robot para incorporar otro scan (m, rad)
+    minimum_travel_distance: 0.2
+    minimum_travel_heading: 0.2
