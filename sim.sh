@@ -11,7 +11,7 @@ SIM=$!
 trap 'echo "Cerrando el simulador..."; kill -INT -- -$SIM 2>/dev/null; wait $SIM 2>/dev/null' EXIT
 
 echo "Arrancando el simulador..."
-if ! timeout 60 ros2 topic echo --once /odom >/dev/null 2>&1; then
+if ! timeout 60 ros2 topic echo --once /odom nav_msgs/msg/Odometry >/dev/null 2>&1; then
   echo "El simulador no arranca. Final de $LOG:"
   tail -20 "$LOG"
   exit 1
